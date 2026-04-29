@@ -1,26 +1,23 @@
-# AI Real-Time Lecture Translation Assistant
+# AI Real-Time Translation Assistant
 
-## Overview
-This project aims to build an AI-powered real-time speech translation and learning assistant for international students.
+A real-time translation assistant using Flask and OpenAI.
 
-## Problem
-International students often struggle to follow fast-paced English lectures due to language barriers and lack of domain-specific understanding.
+## Setup
 
-## Features
-- Real-time speech-to-text transcription
-- Low-latency bilingual subtitle generation
-- AI-powered translation
-- Domain-specific terminology explanation
-- Personalized vocabulary collection
-
-## System Pipeline
-Audio Input → ASR → Translation → Terminology Enhancement → Subtitle Output → Learning Agent
-
-## Tech Stack
-- Python
-- Azure Speech API / OpenAI API
-- Whisper (optional)
-- SQLite
-
-## Status
-Currently under development.
+1. Create a virtual environment:
+   ```bash
+   python3 -m venv venv
+   source venv/bin/activate
+   ```
+2. Install dependencies:
+   ```bash
+   pip install -r requirements.txt
+   ```
+3. Copy the environment file and set your OpenAI API key:
+   ```bash
+   cp .env.example .env
+   ```
+4. Run the app:
+   ```bash
+   python src/app.py
+   ```

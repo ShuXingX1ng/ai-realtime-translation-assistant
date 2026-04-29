@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>AI Real-Time Translation Demo</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #111827;
+            color: white;
+            padding: 40px;
+        }
+
+        .box {
+            background: #1f2937;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        button {
+            padding: 12px 20px;
+            font-size: 16px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        #startBtn {
+            background: #22c55e;
+            color: white;
+        }
+
+        #stopBtn {
+            background: #ef4444;
+            color: white;
+        }
+
+        .label {
+            color: #9ca3af;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        .text {
+            font-size: 22px;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>AI Real-Time Lecture Translation Assistant</h1>
+
+    <button id="startBtn">Start Listening</button>
+    <button id="stopBtn">Stop</button>
+
+    <div class="box">
+        <div class="label">English Transcription</div>
+        <div id="transcript" class="text"></div>
+    </div>
+
+    <div class="box">
+        <div class="label">Chinese Translation</div>
+        <div id="translation" class="text"></div>
+    </div>
+
+    <script>
+        const startBtn = document.getElementById("startBtn");
+        const stopBtn = document.getElementById("stopBtn");
+        const transcriptBox = document.getElementById("transcript");
+        const translationBox = document.getElementById("translation");
+
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+        if (!SpeechRecognition) {
+            alert("Your browser does not support Speech Recognition. Please use Google Chrome.");
+        }
+
+        const recognition = new SpeechRecognition();
+        recognition.lang = "en-US";
+        recognition.continuous = true;
+        recognition.interimResults = true;
+
+        let finalText = "";
+        let lastTranslatedText = "";
+
+        recognition.onresult = async function(event) {
+            let interimText = "";
+
+            for (let i = event.resultIndex; i < event.results.length; i++) {
+                const text = event.results[i][0].transcript;
+
+                if (event.results[i].isFinal) {
+                    finalText += text + " ";
+                } else {
+                    interimText += text;
+                }
+            }
+
+            transcriptBox.innerText = finalText + interimText;
+
+            if (finalText.trim() && finalText !== lastTranslatedText) {
+                lastTranslatedText = finalText;
+
+                const response = await fetch("/translate", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({ text: finalText })
+                });
+
+                const data = await response.json();
+                translationBox.innerText = data.translation;
+            }
+        };
+
+        startBtn.onclick = function() {
+            finalText = "";
+            lastTranslatedText = "";
+            transcriptBox.innerText = "";
+            translationBox.innerText = "";
+            recognition.start();
+        };
+
+        stopBtn.onclick = function() {
+            recognition.stop();
+        };
+    </script>
+
+</body>
+</html>
